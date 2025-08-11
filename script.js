@@ -1,455 +1,272 @@
-// Smooth scroll para seções
-function scrollToSection(sectionId) {
-    const element = document.getElementById(sectionId);
-    if (element) {
-        element.scrollIntoView({
-            behavior: 'smooth',
-            block: 'start'
-        });
+// Smooth scrolling for anchor links
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+            target.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+    });
+});
+
+// Fade in animation on scroll
+const observerOptions = {
+    threshold: 0.1,
+    rootMargin: '0px 0px -50px 0px'
+};
+
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+        }
+    });
+}, observerOptions);
+
+// Observe all fade-in elements
+document.querySelectorAll('.fade-in').forEach(el => {
+    observer.observe(el);
+});
+
+// Form submission handler
+document.getElementById('contactForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    // Get form data
+    const formData = new FormData(this);
+    const nome = formData.get('nome');
+    const telefone = formData.get('telefone');
+    const email = formData.get('email');
+    const veiculo = formData.get('veiculo');
+    const peca = formData.get('peca');
+    const mensagem = formData.get('mensagem');
+    
+    // Create WhatsApp message
+    let whatsappMessage = `*Nova Solicitação de Orçamento*%0A%0A`;
+    whatsappMessage += `*Nome:* ${nome}%0A`;
+    whatsappMessage += `*Telefone:* ${telefone}%0A`;
+    if (email) whatsappMessage += `*E-mail:* ${email}%0A`;
+    if (veiculo) whatsappMessage += `*Veículo:* ${veiculo}%0A`;
+    if (peca) whatsappMessage += `*Peça:* ${peca}%0A`;
+    if (mensagem) whatsappMessage += `*Mensagem:* ${mensagem}%0A`;
+    whatsappMessage += `%0A_Enviado pelo site_`;
+    
+    // Open WhatsApp
+    window.open(`https://wa.me/5531999347385?text=${whatsappMessage}`, '_blank');
+    
+    // Show success message
+    alert('Redirecionando para o WhatsApp...');
+    
+    // Reset form
+    this.reset();
+});
+
+// Add floating animation to cards on hover
+document.querySelectorAll('.feature-card, .stat-card').forEach(card => {
+    card.addEventListener('mouseenter', function() {
+        this.style.transform = 'translateY(-10px) scale(1.02)';
+    });
+    
+    card.addEventListener('mouseleave', function() {
+        this.style.transform = 'translateY(0) scale(1)';
+    });
+});
+
+// Typewriter effect for hero title
+function typeWriter(element, text, speed = 100) {
+    let i = 0;
+    element.innerHTML = '';
+    
+    function type() {
+        if (i < text.length) {
+            element.innerHTML += text.charAt(i);
+            i++;
+            setTimeout(type, speed);
+        }
     }
-}
-
-// Animação de fade-in quando elementos entram na viewport
-function observeElements() {
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('fade-in-up');
-            }
-        });
-    }, {
-        threshold: 0.1,
-        rootMargin: '0px 0px -50px 0px'
-    });
-
-    // Observar seções para animação
-    const sections = document.querySelectorAll('section');
-    sections.forEach(section => {
-        observer.observe(section);
-    });
-
-    // Observar cards para animação
-    const cards = document.querySelectorAll('.competitor-card, .suggestion-card, .strategy-card, .summary-point, .testimonial-card');
-    cards.forEach(card => {
-        observer.observe(card);
-    });
-}
-
-// Contador animado para números de sucesso
-function animateCounters() {
-    const counters = document.querySelectorAll('.number-card h3');
     
-    counters.forEach(counter => {
-        const target = parseInt(counter.textContent.replace(/[^\d]/g, ''));
-        const suffix = counter.textContent.replace(/[\d]/g, '');
-        let current = 0;
-        const increment = target / 100;
-        const timer = setInterval(() => {
-            current += increment;
-            if (current >= target) {
-                counter.textContent = target + suffix;
-                clearInterval(timer);
-            } else {
-                counter.textContent = Math.floor(current) + suffix;
-            }
-        }, 20);
-    });
+    type();
 }
 
-// Observar seção de números para iniciar animação
-function observeNumbers() {
-    const numbersSection = document.querySelector('.success-numbers');
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                animateCounters();
-                observer.unobserve(entry.target);
-            }
-        });
-    }, {
-        threshold: 0.5
-    });
+// Initialize typewriter effect when page loads
+window.addEventListener('load', function() {
+    const heroTitle = document.querySelector('.hero-title');
+    const originalText = heroTitle.textContent;
+    typeWriter(heroTitle, originalText, 80);
+});
+
+// Add parallax effect to header
+window.addEventListener('scroll', function() {
+    const scrolled = window.pageYOffset;
+    const header = document.querySelector('header');
+    const rate = scrolled * -0.5;
     
-    if (numbersSection) {
-        observer.observe(numbersSection);
+    if (header) {
+        header.style.transform = `translateY(${rate}px)`;
     }
-}
+});
 
-// Formulário de contato
-function setupContactForm() {
-    const form = document.getElementById('contactForm');
-    if (form) {
-        form.addEventListener('submit', function(e) {
-            e.preventDefault();
-            
-            // Coletar dados do formulário
-            const formData = new FormData(form);
-            const data = Object.fromEntries(formData);
-            
-            // Validação básica
-            if (!data.name || !data.email || !data.phone) {
-                alert('Por favor, preencha todos os campos obrigatórios.');
-                return;
-            }
-            
-            // Validação de email
-            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-            if (!emailRegex.test(data.email)) {
-                alert('Por favor, insira um email válido.');
-                return;
-            }
-            
-            // Simular envio (aqui você integraria com um backend real)
-            const submitBtn = form.querySelector('button[type="submit"]');
-            const originalText = submitBtn.innerHTML;
-            
-            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando...';
-            submitBtn.disabled = true;
-            
-            // Simular delay de envio
-            setTimeout(() => {
-                // Criar mensagem para WhatsApp
-                const message = `Olá! Gostaria de solicitar um orçamento:
-                
-Nome: ${data.name}
-Email: ${data.email}
-Telefone: ${data.phone}
-Veículo: ${data.vehicle || 'Não informado'}
-Descrição: ${data.message || 'Não informado'}`;
-                
-                const whatsappUrl = `https://wa.me/5531999347385?text=${encodeURIComponent(message)}`;
-                
-                // Abrir WhatsApp
-                window.open(whatsappUrl, '_blank');
-                
-                // Resetar formulário
-                form.reset();
-                
-                // Restaurar botão
-                submitBtn.innerHTML = originalText;
-                submitBtn.disabled = false;
-                
-                // Mostrar mensagem de sucesso
-                showSuccessMessage();
-                
-            }, 2000);
-        });
-    }
-}
-
-// Mostrar mensagem de sucesso
-function showSuccessMessage() {
-    const message = document.createElement('div');
-    message.className = 'success-message';
-    message.innerHTML = `
-        <div style="
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            background: #10b981;
-            color: white;
-            padding: 1rem 2rem;
-            border-radius: 8px;
-            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
-            z-index: 10000;
-            animation: slideInRight 0.3s ease;
-        ">
-            <i class="fas fa-check-circle"></i>
-            Solicitação enviada com sucesso!
-        </div>
-    `;
+// Counter animation for stats
+function animateCounter(element, target, duration = 2000) {
+    const start = 0;
+    const increment = target / (duration / 16);
+    let current = start;
     
-    document.body.appendChild(message);
-    
-    // Remover mensagem após 5 segundos
-    setTimeout(() => {
-        message.remove();
-    }, 5000);
+    const timer = setInterval(() => {
+        current += increment;
+        if (current >= target) {
+            current = target;
+            clearInterval(timer);
+        }
+        
+        if (element.textContent.includes('+')) {
+            element.textContent = Math.floor(current) + '+';
+        } else if (element.textContent.includes('★')) {
+            element.textContent = current.toFixed(1) + '★';
+        } else {
+            element.textContent = Math.floor(current) + '+';
+        }
+    }, 16);
 }
 
-// Adicionar CSS para animação da mensagem de sucesso
-function addSuccessMessageCSS() {
-    const style = document.createElement('style');
-    style.textContent = `
-        @keyframes slideInRight {
-            from {
-                transform: translateX(100%);
-                opacity: 0;
-            }
-            to {
-                transform: translateX(0);
-                opacity: 1;
+// Animate counters when they come into view
+const statsObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            const number = entry.target;
+            const text = number.textContent;
+            let target = 0;
+            
+            if (text.includes('15+')) target = 15;
+            else if (text.includes('50K+')) target = 50000;
+            else if (text.includes('5K+')) target = 5000;
+            else if (text.includes('4.8★')) target = 4.8;
+            
+            if (target > 0) {
+                animateCounter(number, target);
+                statsObserver.unobserve(entry.target);
             }
         }
-    `;
-    document.head.appendChild(style);
-}
-
-// Efeito parallax suave no hero
-function setupParallax() {
-    const hero = document.querySelector('.hero');
-    if (hero) {
-        window.addEventListener('scroll', () => {
-            const scrolled = window.pageYOffset;
-            const rate = scrolled * -0.5;
-            hero.style.transform = `translateY(${rate}px)`;
-        });
-    }
-}
-
-// Destacar seção ativa no scroll
-function highlightActiveSection() {
-    const sections = document.querySelectorAll('section[id]');
-    const navLinks = document.querySelectorAll('a[href^="#"]');
-    
-    window.addEventListener('scroll', () => {
-        let current = '';
-        
-        sections.forEach(section => {
-            const sectionTop = section.offsetTop;
-            const sectionHeight = section.clientHeight;
-            if (pageYOffset >= sectionTop - 200) {
-                current = section.getAttribute('id');
-            }
-        });
-        
-        navLinks.forEach(link => {
-            link.classList.remove('active');
-            if (link.getAttribute('href') === `#${current}`) {
-                link.classList.add('active');
-            }
-        });
     });
+});
+
+document.querySelectorAll('.stat-number').forEach(stat => {
+    statsObserver.observe(stat);
+});
+
+// Add click effect to buttons
+document.querySelectorAll('.cta-primary, .keyword-tag').forEach(button => {
+    button.addEventListener('click', function(e) {
+        // Create ripple effect
+        const ripple = document.createElement('span');
+        const rect = this.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        const x = e.clientX - rect.left - size / 2;
+        const y = e.clientY - rect.top - size / 2;
+        
+        ripple.style.width = ripple.style.height = size + 'px';
+        ripple.style.left = x + 'px';
+        ripple.style.top = y + 'px';
+        ripple.classList.add('ripple');
+        
+        this.appendChild(ripple);
+        
+        setTimeout(() => {
+            ripple.remove();
+        }, 600);
+    });
+});
+
+// Add ripple effect CSS
+const style = document.createElement('style');
+style.textContent = `
+    .ripple {
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.3);
+        transform: scale(0);
+        animation: ripple-animation 0.6s linear;
+        pointer-events: none;
+    }
+    
+    @keyframes ripple-animation {
+        to {
+            transform: scale(4);
+            opacity: 0;
+        }
+    }
+`;
+document.head.appendChild(style);
+
+// Add loading screen
+window.addEventListener('load', function() {
+    document.body.style.opacity = '0';
+    setTimeout(() => {
+        document.body.style.transition = 'opacity 0.5s ease';
+        document.body.style.opacity = '1';
+    }, 100);
+});
+
+// Add search functionality simulation
+function simulateSearch() {
+    const searchTerms = [
+        'peças hyundai bh',
+        'autopeças kia',
+        'desmanche hyundai',
+        'peças originais kia'
+    ];
+    
+    console.log('Termos de busca otimizados:', searchTerms);
 }
 
-// Lazy loading para imagens
-function setupLazyLoading() {
-    const images = document.querySelectorAll('img[src]');
-    
-    const imageObserver = new IntersectionObserver((entries) => {
+// Add conversion tracking simulation
+function trackConversion(action) {
+    console.log(`Conversão registrada: ${action}`);
+    // Here you would integrate with Google Analytics, Facebook Pixel, etc.
+}
+
+// Track form submissions
+document.getElementById('contactForm').addEventListener('submit', function() {
+    trackConversion('formulario_enviado');
+});
+
+// Track WhatsApp clicks
+document.querySelector('.whatsapp-float').addEventListener('click', function() {
+    trackConversion('whatsapp_clicado');
+});
+
+// Track CTA clicks
+document.querySelectorAll('.cta-primary').forEach(cta => {
+    cta.addEventListener('click', function() {
+        trackConversion('cta_clicado');
+    });
+});
+
+// Add mobile menu toggle (if needed for future expansion)
+function toggleMobileMenu() {
+    // Future implementation for mobile navigation
+    console.log('Menu mobile toggled');
+}
+
+// Add lazy loading for future images
+if ('IntersectionObserver' in window) {
+    const imageObserver = new IntersectionObserver((entries, observer) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 const img = entry.target;
-                img.classList.add('loaded');
-                imageObserver.unobserve(img);
+                if (img.dataset.src) {
+                    img.src = img.dataset.src;
+                    img.removeAttribute('data-src');
+                    imageObserver.unobserve(img);
+                }
             }
         });
     });
-    
-    images.forEach(img => {
+
+    document.querySelectorAll('img[data-src]').forEach(img => {
         imageObserver.observe(img);
     });
 }
-
-// Adicionar CSS para lazy loading
-function addLazyLoadingCSS() {
-    const style = document.createElement('style');
-    style.textContent = `
-        img {
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-        
-        img.loaded {
-            opacity: 1;
-        }
-    `;
-    document.head.appendChild(style);
-}
-
-// Scroll to top button
-function setupScrollToTop() {
-    const scrollBtn = document.createElement('button');
-    scrollBtn.innerHTML = '<i class="fas fa-arrow-up"></i>';
-    scrollBtn.className = 'scroll-to-top';
-    scrollBtn.style.cssText = `
-        position: fixed;
-        bottom: 90px;
-        right: 20px;
-        width: 50px;
-        height: 50px;
-        background: var(--primary-color);
-        color: white;
-        border: none;
-        border-radius: 50%;
-        cursor: pointer;
-        opacity: 0;
-        visibility: hidden;
-        transition: all 0.3s ease;
-        z-index: 999;
-        box-shadow: 0 4px 15px rgba(30, 64, 175, 0.3);
-    `;
-    
-    document.body.appendChild(scrollBtn);
-    
-    // Mostrar/esconder botão baseado no scroll
-    window.addEventListener('scroll', () => {
-        if (window.pageYOffset > 300) {
-            scrollBtn.style.opacity = '1';
-            scrollBtn.style.visibility = 'visible';
-        } else {
-            scrollBtn.style.opacity = '0';
-            scrollBtn.style.visibility = 'hidden';
-        }
-    });
-    
-    // Scroll to top ao clicar
-    scrollBtn.addEventListener('click', () => {
-        window.scrollTo({
-            top: 0,
-            behavior: 'smooth'
-        });
-    });
-}
-
-// Validação em tempo real do formulário
-function setupFormValidation() {
-    const form = document.getElementById('contactForm');
-    if (form) {
-        const inputs = form.querySelectorAll('input[required], textarea[required]');
-        
-        inputs.forEach(input => {
-            input.addEventListener('blur', validateField);
-            input.addEventListener('input', clearValidation);
-        });
-    }
-}
-
-function validateField(e) {
-    const field = e.target;
-    const value = field.value.trim();
-    
-    // Remover validação anterior
-    clearValidation(e);
-    
-    if (!value) {
-        showFieldError(field, 'Este campo é obrigatório');
-        return;
-    }
-    
-    // Validação específica por tipo
-    if (field.type === 'email') {
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(value)) {
-            showFieldError(field, 'Email inválido');
-            return;
-        }
-    }
-    
-    if (field.type === 'tel') {
-        const phoneRegex = /^[\d\s\(\)\-\+]{10,}$/;
-        if (!phoneRegex.test(value)) {
-            showFieldError(field, 'Telefone inválido');
-            return;
-        }
-    }
-    
-    // Se chegou até aqui, campo é válido
-    showFieldSuccess(field);
-}
-
-function clearValidation(e) {
-    const field = e.target;
-    const errorMsg = field.parentNode.querySelector('.field-error');
-    if (errorMsg) {
-        errorMsg.remove();
-    }
-    field.style.borderColor = '';
-}
-
-function showFieldError(field, message) {
-    field.style.borderColor = 'var(--danger-color)';
-    
-    const errorMsg = document.createElement('div');
-    errorMsg.className = 'field-error';
-    errorMsg.textContent = message;
-    errorMsg.style.cssText = `
-        color: var(--danger-color);
-        font-size: 0.8rem;
-        margin-top: 0.25rem;
-    `;
-    
-    field.parentNode.appendChild(errorMsg);
-}
-
-function showFieldSuccess(field) {
-    field.style.borderColor = 'var(--success-color)';
-}
-
-// Inicialização quando o DOM estiver carregado
-document.addEventListener('DOMContentLoaded', function() {
-    // Inicializar todas as funcionalidades
-    observeElements();
-    observeNumbers();
-    setupContactForm();
-    setupParallax();
-    highlightActiveSection();
-    setupLazyLoading();
-    setupScrollToTop();
-    setupFormValidation();
-    
-    // Adicionar CSS necessário
-    addSuccessMessageCSS();
-    addLazyLoadingCSS();
-    
-    // Marcar imagens como carregadas imediatamente (para imagens já visíveis)
-    const visibleImages = document.querySelectorAll('img');
-    visibleImages.forEach(img => {
-        if (img.complete) {
-            img.classList.add('loaded');
-        }
-    });
-    
-    console.log('Landing page carregada com sucesso!');
-});
-
-// Função para analytics (Google Analytics, Facebook Pixel, etc.)
-function trackEvent(eventName, eventData = {}) {
-    // Aqui você pode integrar com Google Analytics, Facebook Pixel, etc.
-    console.log('Event tracked:', eventName, eventData);
-    
-    // Exemplo para Google Analytics (gtag)
-    if (typeof gtag !== 'undefined') {
-        gtag('event', eventName, eventData);
-    }
-    
-    // Exemplo para Facebook Pixel
-    if (typeof fbq !== 'undefined') {
-        fbq('track', eventName, eventData);
-    }
-}
-
-// Rastrear cliques em botões importantes
-document.addEventListener('click', function(e) {
-    const target = e.target.closest('button, a');
-    if (target) {
-        if (target.textContent.includes('Solicitar Orçamento')) {
-            trackEvent('lead_form_started');
-        }
-        if (target.textContent.includes('WhatsApp')) {
-            trackEvent('whatsapp_click');
-        }
-        if (target.href && target.href.includes('wa.me')) {
-            trackEvent('whatsapp_click');
-        }
-    }
-});
-
-// Performance monitoring
-function monitorPerformance() {
-    // Monitorar tempo de carregamento
-    window.addEventListener('load', function() {
-        const loadTime = performance.timing.loadEventEnd - performance.timing.navigationStart;
-        console.log('Page load time:', loadTime + 'ms');
-        
-        // Enviar para analytics se necessário
-        trackEvent('page_load_time', {
-            load_time: loadTime,
-            page: window.location.pathname
-        });
-    });
-}
-
-// Inicializar monitoramento de performance
-monitorPerformance();
-

@@ -272,6 +272,11 @@ body {
     margin: 3px 0;
     transition: 0.3s;
 }
+.contact-content{
+    box-shadow: 0 8px 32px rgba(30, 64, 175, 0.12);
+border-radius: 20px;
+padding: 10px;
+}
 
 /* ========================================
    SEÇÃO HERO

@@ -354,14 +354,7 @@ padding: 10px;
     text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
 }
 
-.stat-label {
-    font-size: 1rem;
-    opacity: 0.9;
-       
-    text-shadow: 5px 5px 5px rgb(0, 0, 0);
-    color: #fff9f9;
 
-}
 
 /* ========================================
    SEÇÕES GERAIS
@@ -1135,7 +1128,7 @@ padding: 10px;
 }
 
 .stat-label {
-    font-size: 1rem;
+    font-size: 1.2rem;
     text-shadow: 10px 10px 10px rgb(30,41,59), 0 0 2px #000; /* Borda escura para melhor leitura */
 }
 

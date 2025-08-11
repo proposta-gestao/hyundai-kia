@@ -1,272 +1,465 @@
-// Smooth scrolling for anchor links
+/* ========================================
+   SCRIPT JAVASCRIPT - AUTOPEÇAS HYUNDAI KIA BH
+   Arquivo responsável por todas as funcionalidades interativas do site
+   ======================================== */
+
+/* ========================================
+   NAVEGAÇÃO MOBILE - MENU HAMBÚRGUER
+   ======================================== */
+
+/**
+ * Inicialização do menu mobile quando o DOM estiver carregado
+ */
+document.addEventListener('DOMContentLoaded', function() {
+    // Seleciona elementos do menu mobile
+    const navToggle = document.getElementById('nav-toggle');
+    const navMenu = document.getElementById('nav-menu');
+    
+    // Adiciona evento de clique no botão hambúrguer
+    if (navToggle && navMenu) {
+        navToggle.addEventListener('click', function() {
+            // Alterna a classe 'active' no menu
+            navMenu.classList.toggle('active');
+            
+            // Anima as barras do hambúrguer
+            const bars = navToggle.querySelectorAll('.bar');
+            bars.forEach((bar, index) => {
+                if (navMenu.classList.contains('active')) {
+                    // Transforma em X
+                    if (index === 0) bar.style.transform = 'rotate(45deg) translate(5px, 5px)';
+                    if (index === 1) bar.style.opacity = '0';
+                    if (index === 2) bar.style.transform = 'rotate(-45deg) translate(7px, -6px)';
+                } else {
+                    // Volta ao estado normal
+                    bar.style.transform = 'none';
+                    bar.style.opacity = '1';
+                }
+            });
+        });
+        
+        // Fecha o menu ao clicar em um link (mobile)
+        const navLinks = document.querySelectorAll('.nav-link');
+        navLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                navMenu.classList.remove('active');
+                // Reseta as barras do hambúrguer
+                const bars = navToggle.querySelectorAll('.bar');
+                bars.forEach(bar => {
+                    bar.style.transform = 'none';
+                    bar.style.opacity = '1';
+                });
+            });
+        });
+    }
+    
+    // Inicializa outras funcionalidades
+    initScrollAnimations();
+    initContactForm();
+    initStatCounters();
+});
+
+/* ========================================
+   FUNCIONALIDADE DO ACCORDION (MENU SANFONADO)
+   ======================================== */
+
+/**
+ * Função para alternar a abertura/fechamento dos itens do accordion
+ * Utilizada na seção de análise de concorrentes para organizar o conteúdo
+ * @param {HTMLElement} element - O elemento header clicado (cabeçalho do accordion)
+ */
+function toggleAccordion(element) {
+    // Obtém o item pai do accordion (div que contém header + content)
+    const accordionItem = element.parentElement;
+    
+    // Verifica se o item atual já está ativo (aberto)
+    const isActive = accordionItem.classList.contains('active');
+    
+    // Fecha todos os itens do accordion antes de abrir o selecionado
+    // Isso garante que apenas um item fique aberto por vez
+    document.querySelectorAll('.accordion-item').forEach(item => {
+        item.classList.remove('active');
+    });
+    
+    // Abre o item clicado apenas se não estava ativo anteriormente
+    // Se já estava aberto, permanece fechado (comportamento toggle)
+    if (!isActive) {
+        accordionItem.classList.add('active');
+    }
+}
+
+/* ========================================
+   SCROLL SUAVE PARA NAVEGAÇÃO ÂNCORA
+   ======================================== */
+
+/**
+ * Implementa scroll suave para todos os links âncora da página
+ * Melhora a experiência de navegação entre seções
+ */
+
+// Seleciona todos os links que começam com "#" (links âncora)
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', function (e) {
-        e.preventDefault();
-        const target = document.querySelector(this.getAttribute('href'));
-        if (target) {
-            target.scrollIntoView({
-                behavior: 'smooth',
-                block: 'start'
+        e.preventDefault(); // Previne o comportamento padrão do link
+        
+        // Obtém o ID da seção de destino
+        const targetId = this.getAttribute('href');
+        const targetSection = document.querySelector(targetId);
+        
+        // Verifica se a seção existe antes de fazer o scroll
+        if (targetSection) {
+            // Calcula a posição considerando o header fixo
+            const headerHeight = document.querySelector('.header').offsetHeight;
+            const targetPosition = targetSection.offsetTop - headerHeight - 20;
+            
+            // Executa o scroll suave
+            window.scrollTo({
+                top: targetPosition,
+                behavior: 'smooth'
             });
         }
     });
 });
 
-// Fade in animation on scroll
-const observerOptions = {
-    threshold: 0.1,
-    rootMargin: '0px 0px -50px 0px'
-};
+/* ========================================
+   ANIMAÇÕES DE SCROLL
+   ======================================== */
 
-const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-        }
-    });
-}, observerOptions);
-
-// Observe all fade-in elements
-document.querySelectorAll('.fade-in').forEach(el => {
-    observer.observe(el);
-});
-
-// Form submission handler
-document.getElementById('contactForm').addEventListener('submit', function(e) {
-    e.preventDefault();
+/**
+ * Inicializa animações que são ativadas durante o scroll
+ */
+function initScrollAnimations() {
+    // Observador de interseção para animações de entrada
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
     
-    // Get form data
-    const formData = new FormData(this);
-    const nome = formData.get('nome');
-    const telefone = formData.get('telefone');
-    const email = formData.get('email');
-    const veiculo = formData.get('veiculo');
-    const peca = formData.get('peca');
-    const mensagem = formData.get('mensagem');
-    
-    // Create WhatsApp message
-    let whatsappMessage = `*Nova Solicitação de Orçamento*%0A%0A`;
-    whatsappMessage += `*Nome:* ${nome}%0A`;
-    whatsappMessage += `*Telefone:* ${telefone}%0A`;
-    if (email) whatsappMessage += `*E-mail:* ${email}%0A`;
-    if (veiculo) whatsappMessage += `*Veículo:* ${veiculo}%0A`;
-    if (peca) whatsappMessage += `*Peça:* ${peca}%0A`;
-    if (mensagem) whatsappMessage += `*Mensagem:* ${mensagem}%0A`;
-    whatsappMessage += `%0A_Enviado pelo site_`;
-    
-    // Open WhatsApp
-    window.open(`https://wa.me/5531999347385?text=${whatsappMessage}`, '_blank');
-    
-    // Show success message
-    alert('Redirecionando para o WhatsApp...');
-    
-    // Reset form
-    this.reset();
-});
-
-// Add floating animation to cards on hover
-document.querySelectorAll('.feature-card, .stat-card').forEach(card => {
-    card.addEventListener('mouseenter', function() {
-        this.style.transform = 'translateY(-10px) scale(1.02)';
-    });
-    
-    card.addEventListener('mouseleave', function() {
-        this.style.transform = 'translateY(0) scale(1)';
-    });
-});
-
-// Typewriter effect for hero title
-function typeWriter(element, text, speed = 100) {
-    let i = 0;
-    element.innerHTML = '';
-    
-    function type() {
-        if (i < text.length) {
-            element.innerHTML += text.charAt(i);
-            i++;
-            setTimeout(type, speed);
-        }
-    }
-    
-    type();
-}
-
-// Initialize typewriter effect when page loads
-window.addEventListener('load', function() {
-    const heroTitle = document.querySelector('.hero-title');
-    const originalText = heroTitle.textContent;
-    typeWriter(heroTitle, originalText, 80);
-});
-
-// Add parallax effect to header
-window.addEventListener('scroll', function() {
-    const scrolled = window.pageYOffset;
-    const header = document.querySelector('header');
-    const rate = scrolled * -0.5;
-    
-    if (header) {
-        header.style.transform = `translateY(${rate}px)`;
-    }
-});
-
-// Counter animation for stats
-function animateCounter(element, target, duration = 2000) {
-    const start = 0;
-    const increment = target / (duration / 16);
-    let current = start;
-    
-    const timer = setInterval(() => {
-        current += increment;
-        if (current >= target) {
-            current = target;
-            clearInterval(timer);
-        }
-        
-        if (element.textContent.includes('+')) {
-            element.textContent = Math.floor(current) + '+';
-        } else if (element.textContent.includes('★')) {
-            element.textContent = current.toFixed(1) + '★';
-        } else {
-            element.textContent = Math.floor(current) + '+';
-        }
-    }, 16);
-}
-
-// Animate counters when they come into view
-const statsObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            const number = entry.target;
-            const text = number.textContent;
-            let target = 0;
-            
-            if (text.includes('15+')) target = 15;
-            else if (text.includes('50K+')) target = 50000;
-            else if (text.includes('5K+')) target = 5000;
-            else if (text.includes('4.8★')) target = 4.8;
-            
-            if (target > 0) {
-                animateCounter(number, target);
-                statsObserver.unobserve(entry.target);
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
             }
+        });
+    }, observerOptions);
+    
+    // Aplica animação a elementos específicos
+    const animatedElements = document.querySelectorAll('.content-item, .suggestion-item, .strategy-item, .target-item, .value-item');
+    animatedElements.forEach(el => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(30px)';
+        el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        observer.observe(el);
+    });
+}
+
+/* ========================================
+   CONTADORES ANIMADOS DAS ESTATÍSTICAS
+   ======================================== */
+
+/**
+ * Inicializa os contadores animados na seção hero
+ */
+function initStatCounters() {
+    const statNumbers = document.querySelectorAll('.stat-number');
+    
+    const animateCounter = (element) => {
+        const target = parseInt(element.getAttribute('data-target'));
+        const prefix = element.getAttribute('data-prefix') || '';
+        const suffix = element.getAttribute('data-suffix') || '';
+        const duration = 2000; // 2 segundos
+        const increment = target / (duration / 16); // 60 FPS
+        let current = 0;
+        
+        const updateCounter = () => {
+            current += increment;
+            if (current < target) {
+                element.textContent = prefix + Math.floor(current) + suffix;
+                requestAnimationFrame(updateCounter);
+            } else {
+                element.textContent = prefix + target + suffix;
+            }
+        };
+        
+        updateCounter();
+    };
+    
+    // Observador para iniciar animação quando a seção hero estiver visível
+    const counterObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const statNumber = entry.target;
+                animateCounter(statNumber);
+                counterObserver.unobserve(statNumber); // Anima apenas uma vez
+            }
+        });
+    }, { threshold: 0.5 });
+    
+    statNumbers.forEach(stat => {
+        counterObserver.observe(stat);
+    });
+}
+
+/* ========================================
+   FORMULÁRIO DE CONTATO
+   ======================================== */
+
+/**
+ * Inicializa o formulário de contato com validação e envio
+ */
+function initContactForm() {
+    const contactForm = document.getElementById('contact-form');
+    
+    if (contactForm) {
+        contactForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Coleta dados do formulário
+            const formData = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                message: document.getElementById('message').value
+            };
+            
+            // Validação básica
+            if (!formData.name || !formData.email || !formData.phone || !formData.message) {
+                showNotification('Por favor, preencha todos os campos.', 'error');
+                return;
+            }
+            
+            // Validação de email
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(formData.email)) {
+                showNotification('Por favor, insira um e-mail válido.', 'error');
+                return;
+            }
+            
+            // Simula envio do formulário
+            showNotification('Solicitação enviada com sucesso! Entraremos em contato em breve.', 'success');
+            
+            // Limpa o formulário
+            contactForm.reset();
+            
+            // Em um ambiente real, aqui seria feita a integração com um serviço de email
+            // ou API para processar o formulário
+        });
+    }
+}
+
+/* ========================================
+   SISTEMA DE NOTIFICAÇÕES
+   ======================================== */
+
+/**
+ * Exibe notificações para o usuário
+ * @param {string} message - Mensagem a ser exibida
+ * @param {string} type - Tipo da notificação ('success', 'error', 'info')
+ */
+function showNotification(message, type = 'info') {
+    // Remove notificação existente se houver
+    const existingNotification = document.querySelector('.notification');
+    if (existingNotification) {
+        existingNotification.remove();
+    }
+    
+    // Cria elemento de notificação
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.innerHTML = `
+        <div class="notification-content">
+            <span class="notification-message">${message}</span>
+            <button class="notification-close">&times;</button>
+        </div>
+    `;
+    
+    // Adiciona estilos
+    notification.style.cssText = `
+        position: fixed;
+        top: 100px;
+        right: 20px;
+        background: ${type === 'success' ? '#10b981' : type === 'error' ? '#ef4444' : '#3b82f6'};
+        color: white;
+        padding: 1rem 1.5rem;
+        border-radius: 10px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        z-index: 1001;
+        max-width: 400px;
+        transform: translateX(100%);
+        transition: transform 0.3s ease;
+    `;
+    
+    // Adiciona ao DOM
+    document.body.appendChild(notification);
+    
+    // Anima entrada
+    setTimeout(() => {
+        notification.style.transform = 'translateX(0)';
+    }, 100);
+    
+    // Adiciona evento de fechar
+    const closeBtn = notification.querySelector('.notification-close');
+    closeBtn.addEventListener('click', () => {
+        notification.style.transform = 'translateX(100%)';
+        setTimeout(() => notification.remove(), 300);
+    });
+    
+    // Remove automaticamente após 5 segundos
+    setTimeout(() => {
+        if (notification.parentNode) {
+            notification.style.transform = 'translateX(100%)';
+            setTimeout(() => notification.remove(), 300);
+        }
+    }, 5000);
+}
+
+/* ========================================
+   EFEITOS DE HOVER E INTERATIVIDADE
+   ======================================== */
+
+/**
+ * Adiciona efeitos de hover personalizados
+ */
+document.addEventListener('DOMContentLoaded', function() {
+    // Efeito de paralaxe sutil no hero
+    window.addEventListener('scroll', () => {
+        const scrolled = window.pageYOffset;
+        const hero = document.querySelector('.hero');
+        if (hero) {
+            hero.style.transform = `translateY(${scrolled * 0.5}px)`;
         }
     });
-});
-
-document.querySelectorAll('.stat-number').forEach(stat => {
-    statsObserver.observe(stat);
-});
-
-// Add click effect to buttons
-document.querySelectorAll('.cta-primary, .keyword-tag').forEach(button => {
-    button.addEventListener('click', function(e) {
-        // Create ripple effect
-        const ripple = document.createElement('span');
-        const rect = this.getBoundingClientRect();
-        const size = Math.max(rect.width, rect.height);
-        const x = e.clientX - rect.left - size / 2;
-        const y = e.clientY - rect.top - size / 2;
+    
+    // Efeito de hover nos cards
+    const cards = document.querySelectorAll('.content-item, .suggestion-item, .strategy-item, .target-item, .value-item');
+    cards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-10px) scale(1.02)';
+        });
         
-        ripple.style.width = ripple.style.height = size + 'px';
-        ripple.style.left = x + 'px';
-        ripple.style.top = y + 'px';
-        ripple.classList.add('ripple');
-        
-        this.appendChild(ripple);
-        
-        setTimeout(() => {
-            ripple.remove();
-        }, 600);
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0) scale(1)';
+        });
     });
 });
 
-// Add ripple effect CSS
+/* ========================================
+   INTEGRAÇÃO COM WHATSAPP
+   ======================================== */
+
+/**
+ * Funcionalidade para o botão flutuante do WhatsApp
+ */
+document.addEventListener('DOMContentLoaded', function() {
+    const whatsappButton = document.querySelector('.whatsapp-float');
+    
+    if (whatsappButton) {
+        // Adiciona animação de pulso
+        setInterval(() => {
+            whatsappButton.style.animation = 'pulse 1s ease-in-out';
+            setTimeout(() => {
+                whatsappButton.style.animation = '';
+            }, 1000);
+        }, 5000);
+        
+        // Adiciona evento de clique com tracking (opcional)
+        whatsappButton.addEventListener('click', function() {
+            // Aqui pode ser adicionado tracking de conversão
+            console.log('WhatsApp button clicked');
+        });
+    }
+});
+
+/* ========================================
+   OTIMIZAÇÕES DE PERFORMANCE
+   ======================================== */
+
+/**
+ * Lazy loading para imagens (quando implementadas)
+ */
+function initLazyLoading() {
+    const images = document.querySelectorAll('img[data-src]');
+    
+    const imageObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const img = entry.target;
+                img.src = img.dataset.src;
+                img.classList.remove('lazy');
+                imageObserver.unobserve(img);
+            }
+        });
+    });
+    
+    images.forEach(img => imageObserver.observe(img));
+}
+
+/* ========================================
+   ANALYTICS E TRACKING (PLACEHOLDER)
+   ======================================== */
+
+/**
+ * Funções para tracking de eventos (a serem implementadas conforme necessário)
+ */
+function trackEvent(eventName, eventData = {}) {
+    // Placeholder para integração com Google Analytics, Facebook Pixel, etc.
+    console.log('Event tracked:', eventName, eventData);
+    
+    // Exemplo de implementação:
+    // gtag('event', eventName, eventData);
+    // fbq('track', eventName, eventData);
+}
+
+// Tracking de cliques em CTAs
+document.addEventListener('DOMContentLoaded', function() {
+    const ctaButtons = document.querySelectorAll('.btn');
+    ctaButtons.forEach(btn => {
+        btn.addEventListener('click', function() {
+            trackEvent('cta_click', {
+                button_text: this.textContent.trim(),
+                button_location: this.closest('section')?.id || 'unknown'
+            });
+        });
+    });
+});
+
+/* ========================================
+   CSS ADICIONAL VIA JAVASCRIPT
+   ======================================== */
+
+// Adiciona estilos para animação de pulso do WhatsApp
 const style = document.createElement('style');
 style.textContent = `
-    .ripple {
-        position: absolute;
-        border-radius: 50%;
-        background: rgba(255, 255, 255, 0.3);
-        transform: scale(0);
-        animation: ripple-animation 0.6s linear;
-        pointer-events: none;
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+        100% { transform: scale(1); }
     }
     
-    @keyframes ripple-animation {
-        to {
-            transform: scale(4);
-            opacity: 0;
-        }
+    .notification-content {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+    
+    .notification-close {
+        background: none;
+        border: none;
+        color: white;
+        font-size: 1.5rem;
+        cursor: pointer;
+        padding: 0;
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .notification-close:hover {
+        opacity: 0.7;
     }
 `;
 document.head.appendChild(style);
 
-// Add loading screen
-window.addEventListener('load', function() {
-    document.body.style.opacity = '0';
-    setTimeout(() => {
-        document.body.style.transition = 'opacity 0.5s ease';
-        document.body.style.opacity = '1';
-    }, 100);
-});
-
-// Add search functionality simulation
-function simulateSearch() {
-    const searchTerms = [
-        'peças hyundai bh',
-        'autopeças kia',
-        'desmanche hyundai',
-        'peças originais kia'
-    ];
-    
-    console.log('Termos de busca otimizados:', searchTerms);
-}
-
-// Add conversion tracking simulation
-function trackConversion(action) {
-    console.log(`Conversão registrada: ${action}`);
-    // Here you would integrate with Google Analytics, Facebook Pixel, etc.
-}
-
-// Track form submissions
-document.getElementById('contactForm').addEventListener('submit', function() {
-    trackConversion('formulario_enviado');
-});
-
-// Track WhatsApp clicks
-document.querySelector('.whatsapp-float').addEventListener('click', function() {
-    trackConversion('whatsapp_clicado');
-});
-
-// Track CTA clicks
-document.querySelectorAll('.cta-primary').forEach(cta => {
-    cta.addEventListener('click', function() {
-        trackConversion('cta_clicado');
-    });
-});
-
-// Add mobile menu toggle (if needed for future expansion)
-function toggleMobileMenu() {
-    // Future implementation for mobile navigation
-    console.log('Menu mobile toggled');
-}
-
-// Add lazy loading for future images
-if ('IntersectionObserver' in window) {
-    const imageObserver = new IntersectionObserver((entries, observer) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                const img = entry.target;
-                if (img.dataset.src) {
-                    img.src = img.dataset.src;
-                    img.removeAttribute('data-src');
-                    imageObserver.unobserve(img);
-                }
-            }
-        });
-    });
-
-    document.querySelectorAll('img[data-src]').forEach(img => {
-        imageObserver.observe(img);
-    });
-}
